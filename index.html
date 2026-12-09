@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MONARCH // Archivo Clasificado del MonsterVerse</title>
+  <!-- Tailwind CSS para estructura responsiva y utilidades rápidas -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes de Google: Rajdhani (Títulos tácticos), Inter (Lectura) y JetBrains Mono (Datos de consola) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome para iconografía táctica -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* ==========================================================================
+       VARIABLES Y ESTILOS BASE TEMA MONARCH (CARBONO, PIZARRA, CIAN Y ÁMBAR)
+       ========================================================================== */
+    :root {
+      --bg-carbon: #0a0c10;
+      --bg-slate: #151922;
+      --bg-slate-light: #1e2433;
+      --accent-cyan: #00e5ff;
+      --accent-cyan-glow: rgba(0, 229, 255, 0.35);
+      --accent-amber: #ffab00;
+      --accent-amber-glow: rgba(255, 171, 0, 0.35);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-carbon);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.06) 0%, transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    h1, h2, h3, .font-tactical {
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Barra de desplazamiento personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-carbon);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283044;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-cyan);
+    }
+
+    /* Efectos de tarjetas y bordes tácticos */
+    .monarch-card {
+      background-color: var(--bg-slate);
+      border: 1px solid rgba(0, 229, 255, 0.15);
+      border-radius: 0.75rem;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .monarch-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px -10px var(--accent-cyan-glow);
+    }
+
+    .monarch-card-amber:hover {
+      border-color: var(--accent-amber);
+      box-shadow: 0 12px 30px -10px var(--accent-amber-glow);
+    }
+
+    /* Efecto Scanline sutil en pantallas de monitoreo */
+    .scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Animación de barrido de radar */
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarSweep 4s linear infinite;
+      transform-origin: center;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.04); }
+    }
+    .alert-pulse {
+      animation: pulseAlert 1.5s infinite;
+    }
+
+    /* Alerta sísmica en pantalla completa */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(4px, -3px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    .seismic-shake {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    /* Ajustes de imágenes */
+    .media-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .monarch-card:hover .media-cover {
+      transform: scale(1.06);
+    }
+
+    /* Contenedor de Video limpio */
+    video {
+      border-radius: 0.5rem;
+      background-color: #000;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-black">
+
+  <!-- ========================================================================
+       1. BARRA DE NAVEGACIÓN FIJA (NAVBAR)
+       ======================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#0a0c10]/90 backdrop-blur-md border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Logotipo Monarch -->
+        <a href="#hero" onclick="playUiClick()" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-400 group-hover:text-black transition-all">
+            <i class="fa-solid fa-radiation text-xl"></i>
+          </div>
+          <div>
+            <span class="font-tactical font-bold text-xl md:text-2xl tracking-widest text-white block leading-none">MONARCH</span>
+            <span class="font-mono-tech text-[10px] text-cyan-400 tracking-widest uppercase">División Titanes // Nivel 5</span>
+          </div>
+        </a>
+
+        <!-- Menú Desktop -->
+        <nav class="hidden lg:flex items-center gap-6">
+          <a href="#hero" onclick="playUiClick()" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors uppercase tracking-wider">Inicio</a>
+          <a href="#peliculas" onclick="playUiClick()" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors uppercase tracking-wider">Archivo de Películas</a>
+          <a href="#titanes" onclick="playUiClick()" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors uppercase tracking-wider">Titanes y Personajes</a>
+          <a href="#fandom" onclick="playUiClick()" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors uppercase tracking-wider">Zona del Fandom</a>
+          <a href="#radar" onclick="playUiClick()" class="text-sm font-semibold text-slate-300 hover:text-amber-400 transition-colors uppercase tracking-wider">Cabina de Radar y Sonidos</a>
+        </nav>
+
+        <!-- Controles Globales: Audio Mute/Unmute y Botón Móvil -->
+        <div class="flex items-center gap-3">
+          <button id="globalAudioBtn" onclick="toggleGlobalAudio()" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-400 hover:text-black font-mono-tech text-xs font-bold transition-all cursor-pointer" title="Activar o silenciar efectos sonoros de consola">
+            <i id="globalAudioIcon" class="fa-solid fa-volume-high"></i>
+            <span id="globalAudioLabel" class="hidden sm:inline">SONIDO: ON</span>
+          </button>
+
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-lg bg-slate-800/80 text-slate-200 hover:text-cyan-400 border border-slate-700" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-[#151922] border-b border-cyan-500/30 px-4 pt-2 pb-5 space-y-2">
+      <a href="#hero" onclick="toggleMobileMenu(); playUiClick()" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-cyan-500/10 hover:text-cyan-400 font-semibold">1. Portada Oficial</a>
+      <a href="#peliculas" onclick="toggleMobileMenu(); playUiClick()" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-cyan-500/10 hover:text-cyan-400 font-semibold">2. Archivo de Películas</a>
+      <a href="#titanes" onclick="toggleMobileMenu(); playUiClick()" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-cyan-500/10 hover:text-cyan-400 font-semibold">3. Base de Datos de Titanes y Personajes</a>
+      <a href="#fandom" onclick="toggleMobileMenu(); playUiClick()" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-cyan-500/10 hover:text-cyan-400 font-semibold">4. Zona del Fandom</a>
+      <a href="#radar" onclick="toggleMobileMenu(); playUiClick()" class="block py-2.5 px-3 rounded-lg text-amber-400 hover:bg-amber-500/10 font-semibold">5. Cabina de Radar y Sonidos</a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. PORTADA / HERO
+       ======================================================================== -->
+  <section id="hero" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+    <!-- Imagen cinematográfica de fondo -->
+    <div class="absolute inset-0 z-0 scanlines">
+      <img id="heroBgImage" src="" alt="Tormenta eléctrica y horizonte apocalíptico del MonsterVerse" class="w-full h-full object-cover opacity-45">
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0a0c10] via-[#0a0c10]/70 to-[#0a0c10]/50"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0a0c10] via-[#0a0c10]/60 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Columna izquierda: Texto e identidad -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 font-mono-tech text-xs uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            Red Global de Monitoreo Sísmico Activa
+          </div>
+
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white uppercase leading-none">
+            MONSTER<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">VERSE</span>
+          </h1>
+
+          <p class="text-xl sm:text-2xl font-tactical text-cyan-300 uppercase tracking-wide border-l-4 border-cyan-400 pl-4">
+            "La humanidad ya no es la especie dominante. Este mundo les pertenece a ellos; nosotros solo vivimos en él."
+          </p>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Accede a la base de datos desclasificada de <strong class="text-white">Monarch</strong>. Examina registros cinematográficos, perfiles biológicos de los Titanes Alfa, grabaciones de campo con audio original y frecuencias bioacústicas de la Tierra Hueca.
+          </p>
+
+          <!-- Botones de Acción Rápida -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#peliculas" onclick="playUiClick()" class="px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold uppercase tracking-wider text-sm flex items-center gap-2.5 shadow-lg shadow-cyan-500/25 transition-all">
+              <i class="fa-solid fa-folder-open"></i> Explorar Archivo
+            </a>
+            <button onclick="triggerTitanAlert('GODZILLA // ALFA-01')" class="px-6 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/50 font-bold uppercase tracking-wider text-sm flex items-center gap-2.5 transition-all cursor-pointer">
+              <i class="fa-solid fa-wave-square"></i> Emitir Pulso de Titán
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Monitor Táctico de Avistamiento en Vivo -->
+        <div class="lg:col-span-5">
+          <div class="monarch-card p-5 border-cyan-400/40 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-3 mb-4">
+              <span class="font-mono-tech text-xs text-cyan-400 flex items-center gap-2">
+                <i class="fa-solid fa-satellite-dish"></i> SAT-MONARCH // FEED 04
+              </span>
+              <span class="font-mono-tech text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">EN VIVO</span>
+            </div>
+            <div class="relative rounded-lg overflow-hidden aspect-video mb-4 border border-slate-700">
+              <img id="heroMonitorImage" src="" alt="Monitoreo satelital de actividad volcánica y bio-firma" class="w-full h-full object-cover">
+              <div class="absolute bottom-2 left-2 right-2 bg-black/75 backdrop-blur-sm px-3 py-1.5 rounded flex justify-between items-center font-mono-tech text-[11px]">
+                <span class="text-cyan-300">OBJETIVO: TITANUS GOJIRA</span>
+                <span class="text-amber-400">RADIACIÓN: 940 mSv/h</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono-tech">
+              <div class="bg-[#0a0c10] p-2.5 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">TITANES</div>
+                <div class="text-lg font-bold text-cyan-400">17+</div>
+              </div>
+              <div class="bg-[#0a0c10] p-2.5 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">OUTPOSTS</div>
+                <div class="text-lg font-bold text-white">54</div>
+              </div>
+              <div class="bg-[#0a0c10] p-2.5 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">ALERTA</div>
+                <div class="text-lg font-bold text-amber-400">DEFCON 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. ARCHIVO DE PELÍCULAS Y SERIES
+       ======================================================================== -->
+  <section id="peliculas" class="py-20 border-t border-slate-800/80 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Banner visual de cabecera de sección -->
+      <div class="relative rounded-2xl overflow-hidden mb-12 border border-cyan-500/25 h-48 sm:h-56 flex items-end p-6 sm:p-8">
+        <img id="moviesBannerImg" src="" alt="Ciudad costera bajo tormenta representando las crónicas del MonsterVerse" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0a0c10] via-[#0a0c10]/60 to-transparent"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between w-full gap-4">
+          <div>
+            <span class="font-mono-tech text-xs text-cyan-400 uppercase tracking-widest block mb-1">// CRONOLOGÍA CINEMATOGRÁFICA</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white uppercase">Archivo de Películas y Expediciones</h2>
+          </div>
+          <p class="text-slate-300 text-sm max-w-md">
+            Selecciona cualquier expediente para desplegar su ficha técnica completa y reproducir su <span class="text-cyan-400 font-semibold">registro en video con audio original</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Películas (Renderizada por JS) -->
+      <div id="moviesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. BASE DE DATOS DE TITANES Y PERSONAJES
+       ======================================================================== -->
+  <section id="titanes" class="py-20 bg-[#0d1017] border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Banner visual de cabecera de sección -->
+      <div class="relative rounded-2xl overflow-hidden mb-10 border border-amber-500/25 h-48 sm:h-56 flex items-end p-6 sm:p-8">
+        <img id="titansBannerImg" src="" alt="Selva densa y montañas volcánicas hábitat de los Titanes" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1017] via-[#0d1017]/65 to-transparent"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between w-full gap-4">
+          <div>
+            <span class="font-mono-tech text-xs text-amber-400 uppercase tracking-widest block mb-1">// CLASIFICACIÓN BIOLÓGICA Y PERSONAL</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white uppercase">Base de Datos de Titanes y Personajes</h2>
+          </div>
+          <!-- Botones de Filtro -->
+          <div class="flex flex-wrap gap-2" id="entityFilters">
+            <button onclick="filterEntities('todos')" data-filter="todos" class="filter-btn active px-4 py-2 rounded-lg font-mono-tech text-xs font-bold uppercase bg-cyan-500 text-black transition-all cursor-pointer">
+              Todos (9)
+            </button>
+            <button onclick="filterEntities('titan')" data-filter="titan" class="filter-btn px-4 py-2 rounded-lg font-mono-tech text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer">
+              Titanes Alfa
+            </button>
+            <button onclick="filterEntities('humano')" data-filter="humano" class="filter-btn px-4 py-2 rounded-lg font-mono-tech text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer">
+              Humanos / Monarch
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Titanes y Personajes (Renderizada por JS) -->
+      <div id="entitiesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. ZONA DEL FANDOM (TRIVIA, DATOS CURIOSOS Y GENERADOR DE TITÁN)
+       ======================================================================== -->
+  <section id="fandom" class="py-20 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Encabezado con imagen temática -->
+      <div class="relative rounded-2xl overflow-hidden mb-12 border border-cyan-500/25 h-44 sm:h-52 flex items-end p-6 sm:p-8">
+        <img id="fandomBannerImg" src="" alt="Exploración subterránea y cristales luminosos de la Tierra Hueca" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0a0c10] via-[#0a0c10]/60 to-transparent"></div>
+        <div class="relative z-10">
+          <span class="font-mono-tech text-xs text-cyan-400 uppercase tracking-widest block mb-1">// SIMULACIÓN Y ARCHIVO COMUNITARIO</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white uppercase">Zona del Fandom</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Columna 1: Trivia Interactiva del MonsterVerse (7 cols) -->
+        <div class="lg:col-span-7 monarch-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-4 mb-6">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
+                  <i class="fa-solid fa-brain"></i>
+                </span>
+                <div>
+                  <h3 class="text-xl font-bold text-white uppercase">Evaluación de Recluta Monarch</h3>
+                  <p class="text-xs text-slate-400 font-mono-tech">Trivia oficial del MonsterVerse</p>
+                </div>
+              </div>
+              <span id="triviaProgress" class="font-mono-tech text-xs px-3 py-1 rounded-full bg-slate-800 text-cyan-400 border border-cyan-500/30">
+                Pregunta 1 / 5
+              </span>
+            </div>
+
+            <div id="triviaContainer">
+              <h4 id="triviaQuestion" class="text-lg sm:text-xl font-semibold text-white mb-5 leading-snug"></h4>
+              <div id="triviaOptions" class="space-y-3"></div>
+              <div id="triviaFeedback" class="hidden mt-5 p-4 rounded-xl text-sm font-medium"></div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+            <span class="font-mono-tech text-xs text-slate-400">PUNTUACIÓN: <strong id="triviaScore" class="text-cyan-400 text-sm">0</strong> PTS</span>
+            <button id="nextTriviaBtn" onclick="nextTriviaQuestion()" class="hidden px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-all">
+              Siguiente Pregunta <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna 2: Generador de Titán Asignado + ¿Sabías que...? (5 cols) -->
+        <div class="lg:col-span-5 space-y-8">
+          <!-- Generador de Titán Asignado -->
+          <div class="monarch-card monarch-card-amber p-6">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400">
+                <i class="fa-solid fa-dna"></i>
+              </span>
+              <div>
+                <h3 class="text-xl font-bold text-white uppercase">Tu Titán Asignado</h3>
+                <p class="text-xs text-slate-400 font-mono-tech">Vincular perfil genético a un Titán</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 mb-4">
+              <input type="text" id="recruitNameInput" placeholder="Ingresa tu nombre o código de agente..." class="w-full px-4 py-2.5 rounded-lg bg-[#0a0c10] border border-slate-700 focus:border-amber-400 text-white text-sm outline-none">
+              <select id="recruitHabitatSelect" class="w-full px-4 py-2.5 rounded-lg bg-[#0a0c10] border border-slate-700 focus:border-amber-400 text-slate-200 text-sm outline-none">
+                <option value="oceano">Entorno preferido: Abismo Oceánico / Radiación</option>
+                <option value="selva">Entorno preferido: Isla Calavera / Jungla Primordial</option>
+                <option value="cielo">Entorno preferido: Estratosfera / Tormentas</option>
+                <option value="volcan">Entorno preferido: Magma / Tierra Hueca</option>
+              </select>
+              <button onclick="assignTitanProfile()" class="w-full py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all cursor-pointer">
+                <i class="fa-solid fa-fingerprint mr-1.5"></i> Calcular Vinculación de Titán
+              </button>
+            </div>
+
+            <!-- Resultado del Generador -->
+            <div id="assignedTitanResult" class="hidden bg-[#0a0c10] border border-amber-500/40 rounded-xl p-4 space-y-3">
+              <div class="flex items-center gap-3">
+                <img id="assignedTitanImg" src="" alt="Titán asignado" class="w-16 h-16 rounded-lg object-cover border border-amber-400/50">
+                <div>
+                  <span class="font-mono-tech text-[10px] text-amber-400 uppercase block" id="assignedAgentTag">AGENTE // VINCULADO</span>
+                  <h4 class="font-tactical text-xl font-bold text-white uppercase" id="assignedTitanName">TITANUS GOJIRA</h4>
+                  <span class="text-xs font-mono-tech text-red-400" id="assignedThreatLevel">NIVEL DE AMENAZA: OMEGA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed" id="assignedTitanDesc"></p>
+            </div>
+          </div>
+
+          <!-- Tarjeta "¿Sabías que...?" -->
+          <div class="monarch-card p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-xs text-cyan-400 uppercase font-bold flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb"></i> ¿Sabías que...?
+              </span>
+              <button onclick="rotateFunFact()" class="text-xs font-mono-tech text-slate-400 hover:text-cyan-400 cursor-pointer">
+                <i class="fa-solid fa-rotate mr-1"></i> Otro dato
+              </button>
+            </div>
+            <p id="funFactText" class="text-sm text-slate-200 leading-relaxed italic border-l-2 border-cyan-400 pl-3"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. CABINA DE RADAR Y SONIDOS (SIN USAR LA PALABRA "MULTIMEDIA")
+       ======================================================================== -->
+  <section id="radar" class="py-20 bg-[#0d1017] border-t border-amber-500/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Encabezado con imagen temática -->
+      <div class="relative rounded-2xl overflow-hidden mb-12 border border-amber-500/30 h-44 sm:h-52 flex items-end p-6 sm:p-8">
+        <img id="radarBannerImg" src="" alt="Consola de radar militar y análisis acústico de Monarch" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1017] via-[#0d1017]/65 to-transparent"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between w-full gap-4">
+          <div>
+            <span class="font-mono-tech text-xs text-amber-400 uppercase tracking-widest block mb-1">// TELEMETRÍA BIOACÚSTICA Y AVISTAMIENTOS</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white uppercase">Cabina de Radar y Sonidos</h2>
+          </div>
+          <div class="flex items-center gap-3 bg-[#0a0c10]/90 px-4 py-2 rounded-xl border border-slate-700">
+            <i class="fa-solid fa-sliders text-cyan-400"></i>
+            <label for="masterVolume" class="font-mono-tech text-xs text-slate-300">VOLUMEN SINTETIZADOR:</label>
+            <input type="range" id="masterVolume" min="0" max="1" step="0.05" value="0.7" oninput="updateSynthVolume(this.value)" class="w-24 accent-cyan-400 cursor-pointer">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Panel Izquierdo: Radar Interactivo + Consola de Frecuencias (6 cols) -->
+        <div class="lg:col-span-6 monarch-card p-6 border-amber-500/30">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-tech text-xs text-amber-400 uppercase font-bold">
+              <i class="fa-solid fa-crosshairs mr-1.5"></i> Escáner Bioacústico Orca-X
+            </span>
+            <span id="radarStatusBadge" class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+              MODO: PATRULLA PASIVA
+            </span>
+          </div>
+
+          <!-- Pantalla Visual de Radar + Ecualizador Canvas -->
+          <div class="relative bg-[#07090d] rounded-xl border border-slate-800 p-4 mb-6 flex flex-col items-center justify-center overflow-hidden">
+            <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full border-2 border-cyan-500/30 flex items-center justify-center my-2">
+              <!-- Círculos concéntricos -->
+              <div class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full border border-cyan-500/20"></div>
+              <div class="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-cyan-500/20"></div>
+              <!-- Ejes cruzados -->
+              <div class="absolute w-full h-[1px] bg-cyan-500/20"></div>
+              <div class="absolute h-full w-[1px] bg-cyan-500/20"></div>
+              <!-- Haz de barrido -->
+              <div id="radarSweepHand" class="radar-sweep absolute inset-0 rounded-full" style="background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.35) 0deg, transparent 70deg);"></div>
+              <!-- Puntos de contacto (Titanes detectados) -->
+              <span class="absolute top-8 right-12 w-3 h-3 rounded-full bg-amber-400 animate-ping" title="Contacto Alfa: Pacífico Norte"></span>
+              <span class="absolute bottom-12 left-10 w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" title="Contacto Beta: Isla Calavera"></span>
+              <span class="relative z-10 w-3 h-3 rounded-full bg-white shadow-lg shadow-cyan-400"></span>
+            </div>
+
+            <!-- Visualizador de Onda Sonora (Canvas) -->
+            <canvas id="audioWaveCanvas" class="w-full h-16 rounded bg-black/60 border border-slate-800 mt-3"></canvas>
+          </div>
+
+          <!-- Botonera de Efectos Sonoros Sintetizados -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="playRadarPing()" class="p-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-black border border-cyan-500/40 font-mono-tech text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-satellite"></i> Pulso de Sonar (Ping)
+            </button>
+            <button onclick="playGodzillaCharge()" class="p-3.5 rounded-xl bg-blue-500/15 hover:bg-blue-500 text-blue-300 hover:text-white border border-blue-500/40 font-mono-tech text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-bolt"></i> Carga Atómica Alfa
+            </button>
+            <button onclick="playSeismicRoar()" class="p-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-black border border-amber-500/40 font-mono-tech text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-volcano"></i> Rugido Sísmico Grave
+            </button>
+            <button onclick="playOrcaSignal()" class="p-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/40 font-mono-tech text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-tower-broadcast"></i> Frecuencia Bio-ORCA
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Reproductor de Clips de Avistamiento con Audio (6 cols) -->
+        <div class="lg:col-span-6 monarch-card p-6 border-cyan-500/30">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono-tech text-xs text-cyan-400 uppercase font-bold">
+              <i class="fa-solid fa-film mr-1.5"></i> Registro Visual y Acústico de Campo
+            </span>
+            <span class="font-mono-tech text-[11px] text-emerald-400">
+              <i class="fa-solid fa-volume-high mr-1"></i> AUDIO HABILITADO
+            </span>
+          </div>
+
+          <!-- Reproductor HTML5 Video SIN atributo muted para escuchar audio original -->
+          <div class="mb-4">
+            <video id="radarVideoPlayer" controls preload="metadata" class="w-full aspect-video border border-slate-700 shadow-lg">
+              <source id="radarVideoSource" src="" type="video/mp4">
+              Tu navegador no soporta la reproducción de video HTML5.
+            </video>
+          </div>
+
+          <div class="bg-[#0a0c10] p-4 rounded-xl border border-slate-800 mb-4">
+            <h4 id="radarClipTitle" class="font-tactical text-lg font-bold text-white uppercase"></h4>
+            <p id="radarClipDesc" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <!-- Selector de Clips de Avistamiento -->
+          <div class="space-y-2">
+            <span class="font-mono-tech text-[11px] text-slate-400 uppercase block">Seleccionar Grabación de Campo:</span>
+            <div id="radarClipsList" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="bg-[#07090c] border-t border-slate-800 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-radiation text-cyan-400 text-xl"></i>
+        <span class="font-tactical font-bold text-lg text-white tracking-wider">MONARCH // ARCHIVO DEL MONSTERVERSE</span>
+      </div>
+      <p class="text-xs text-slate-500 font-mono-tech text-center sm:text-right">
+        Proyecto temático interactivo inspirado en el MonsterVerse de Legendary &amp; Toho. Todos los sistemas operativos.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL DETALLADO PARA PELÍCULAS Y TITANES/PERSONAJES
+       ======================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="bg-[#151922] border border-cyan-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      <!-- Botón Cerrar -->
+      <button onclick="closeModal()" class="sticky top-4 float-right mr-4 mt-4 z-20 w-10 h-10 rounded-full bg-black/80 hover:bg-red-500 text-white flex items-center justify-center border border-slate-600 transition-colors cursor-pointer" aria-label="Cerrar ventana">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- Cabecera visual del modal -->
+      <div class="relative h-56 sm:h-64 w-full">
+        <img id="modalImage" src="" alt="Detalle de archivo Monarch" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#151922] via-[#151922]/40 to-transparent"></div>
+        <div class="absolute bottom-4 left-6 right-6">
+          <span id="modalTag" class="font-mono-tech text-xs px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 uppercase"></span>
+          <h3 id="modalTitle" class="text-3xl sm:text-4xl font-extrabold text-white uppercase mt-2"></h3>
+        </div>
+      </div>
+
+      <!-- Cuerpo del Modal -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <p id="modalDescription" class="text-slate-300 text-sm sm:text-base leading-relaxed"></p>
+
+        <!-- Metadatos en cuadrícula -->
+        <div id="modalStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+        <!-- Reproductor de Video con Audio dentro del Modal (para películas o registros) -->
+        <div id="modalVideoSection" class="hidden space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-xs text-amber-400 uppercase font-bold">
+              <i class="fa-solid fa-play-circle mr-1"></i> Archivo de Video Clasificado (Con Audio)
+            </span>
+            <span class="font-mono-tech text-[11px] text-slate-400">Presiona Play para escuchar</span>
+          </div>
+          <!-- SIN atributo muted para que se escuche su audio por defecto -->
+          <video id="modalVideoPlayer" controls preload="metadata" class="w-full aspect-video border border-slate-700">
+            <source id="modalVideoSource" src="" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner flotante de Alerta de Titán -->
+  <div id="titanAlertToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#151922] border-2 border-amber-500 rounded-xl p-4 shadow-2xl shadow-amber-500/20">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 alert-pulse">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+      </div>
+      <div>
+        <span class="font-mono-tech text-[10px] text-amber-400 uppercase tracking-widest block">ALERTA SÍSMICA MONARCH</span>
+        <h4 id="toastTitanName" class="font-tactical font-bold text-white text-lg uppercase"></h4>
+        <p class="text-xs text-slate-300 mt-0.5">Firma bioacústica de alta energía detectada en el perímetro.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: DATOS CENTRALIZADOS, MOTOR DE AUDIO Y LÓGICA INTERACTIVA
+       ======================================================================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. BASE DE DATOS CENTRALIZADA DEL MONSTERVERSE (IMÁGENES Y VIDEOS REALES)
+       -------------------------------------------------------------------------- */
+    const MONSTERVERSE_DATA = {
+      banners: {
+        heroBg: {
+          url: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80",
+          alt: "Tormenta eléctrica oscura sobre paisaje volcánico representando el despertar de los Titanes"
+        },
+        heroMonitor: {
+          url: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80",
+          alt: "Lectura satelital de energía térmica y radiación de Titanus Gojira"
+        },
+        moviesBanner: {
+          url: "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1600&q=80",
+          alt: "Nubes tormentosas sobre horizonte urbano en el archivo cinematográfico"
+        },
+        titansBanner: {
+          url: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1600&q=80",
+          alt: "Selva montañosa brumosa similar a la Isla Calavera"
+        },
+        fandomBanner: {
+          url: "https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=1600&q=80",
+          alt: "Cavernas profundas iluminadas que evocan la Tierra Hueca"
+        },
+        radarBanner: {
+          url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80",
+          alt: "Circuitos y sistemas de monitoreo acústico de Monarch"
+        }
+      },
+
+      movies: [
+        {
+          id: "godzilla-2014",
+          title: "Godzilla",
+          year: "2014",
+          director: "Gareth Edwards",
+          titans: "Godzilla, MUTO Macho y MUTO Hembra",
+          synopsis: "Quince años después de un misterioso desastre nuclear en Janjira, Japón, el despertar de dos parásitos gigantes obliga al depredador alfa Godzilla a emerger de las profundidades del Pacífico para restaurar el equilibrio.",
+          fullDetails: "Primer registro público moderno de la existencia de los Titanes. La batalla final en San Francisco reveló al mundo que la humanidad comparte la Tierra con organismos colosales alimentados por radiación.",
+          image: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=900&q=80",
+          alt: "Rascacielos de metrópoli costera entre niebla nocturna como en Godzilla 2014",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+        },
+        {
+          id: "kong-skull-island",
+          title: "Kong: Skull Island",
+          year: "2017",
+          director: "Jordan Vogt-Roberts",
+          titans: "Kong, Skullcrawlers, Madre Longlegs",
+          synopsis: "En 1973, una expedición conjunta de científicos de Monarch y militares escoltados por helicópteros aterriza en una isla inexplorada del Pacífico Sur, descubriendo que es el dominio sagrado del joven dios Kong.",
+          fullDetails: "La misión Landsat demostró que los Titanes pueden actuar como guardianes de ecosistemas aislados. Kong protege la isla de los depredadores subterráneos conocidos como Skullcrawlers.",
+          image: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80",
+          alt: "Selva tropical densa y montañas escarpadas de la Isla Calavera",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        },
+        {
+          id: "godzilla-kotm",
+          title: "Godzilla: King of the Monsters",
+          year: "2019",
+          director: "Michael Dougherty",
+          titans: "Godzilla, King Ghidorah, Mothra, Rodan",
+          synopsis: "Cuando ecoterroristas utilizan el dispositivo bioacústico ORCA para liberar al dragón extraterrestre Ghidorah, decenas de Titanes despiertan en todo el planeta desencadenando una guerra por la supremacía.",
+          fullDetails: "Con el sacrificio simbiótico de Titanus Mosura (Mothra), Godzilla alcanzó su estado Termonuclear en Boston, incinerando a Ghidorah y consolidándose como el Rey indiscutible de los Titanes.",
+          image: "https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=900&q=80",
+          alt: "Tormenta eléctrica masiva con rayos dorados evocando a King Ghidorah",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+        },
+        {
+          id: "godzilla-vs-kong",
+          title: "Godzilla vs. Kong",
+          year: "2021",
+          director: "Adam Wingard",
+          titans: "Godzilla, Kong, Mechagodzilla, Warbats",
+          synopsis: "Monarch transporta a Kong fuera de la Isla Calavera en busca de su verdadero hogar en la Tierra Hueca, pero su ruta se cruza con un Godzilla furioso que ataca instalaciones tecnológicas de Apex Cybernetics.",
+          fullDetails: "El duelo ancestral entre los dos Alfas culminó en Hong Kong, donde ambos unieron fuerzas temporalmente para destruir a Mechagodzilla, una máquina controlada por la conciencia residual de Ghidorah.",
+          image: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+          alt: "Horizonte nocturno iluminado con luces neón azul y ámbar representando Hong Kong",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+        },
+        {
+          id: "monarch-legacy",
+          title: "Monarch: Legacy of Monsters",
+          year: "2023",
+          director: "Matt Shakman (Serie)",
+          titans: "Godzilla, Frost Vark, Ion Dragon",
+          synopsis: "Tras sobrevivir al ataque de Godzilla en San Francisco, dos hermanos siguen las pistas de su padre para descubrir la conexión de su familia con la organización secreta Monarch a lo largo de tres generaciones.",
+          fullDetails: "Los archivos de campo de Lee Shaw, Keiko Miura y Bill Randa revelan los primeros experimentos nucleares en el atolón Bikini y las grietas gravitacionales hacia Axis Mundi.",
+          image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
+          alt: "Red global de datos y mapas satelitales de la organización Monarch",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4"
+        },
+        {
+          id: "godzilla-x-kong",
+          title: "Godzilla x Kong: The New Empire",
+          year: "2024",
+          director: "Adam Wingard",
+          titans: "Godzilla Evolucionado, Kong, Skar King, Shimo",
+          synopsis: "Una señal de socorro proveniente de las profundidades de la Tierra Hueca revela una civilización oculta de simios gobernada por el tiránico Skar King, quien controla a la ancestral Titán de hielo Shimo.",
+          fullDetails: "Para detener una nueva Era Glacial, Godzilla absorbe radiación solar y evoluciona con placas dorsales magenta, mientras Kong recibe el guantelete B.E.A.S.T. para librar la batalla en Río de Janeiro.",
+          image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+          alt: "Cordillera helada y picos volcánicos de la Tierra Hueca",
+          videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+        }
+      ],
+
+      entities: [
+        {
+          id: "godzilla",
+          category: "titan",
+          name: "Titanus Gojira (Godzilla)",
+          role: "Depredador Alfa Supremo",
+          height: "119.8 metros",
+          ability: "Aliento Atómico / Pulso Termonuclear",
+          threat: "NIVEL ALFA-OMEGA",
+          image: "https://images.unsplash.com/photo-1551103782-8ab07afd45c1?auto=format&fit=crop&w=800&q=80",
+          alt: "Reptil escamado de apariencia prehistórica representando a Godzilla",
+          bio: "Organismo anfibio prehistórico capaz de absorber y canalizar radiación terrestre y estelar. Actúa como el principal regulador del equilibrio natural del planeta."
+        },
+        {
+          id: "kong",
+          category: "titan",
+          name: "Titanus Kong",
+          role: "Protector de la Tierra Hueca",
+          height: "102.7 metros",
+          ability: "Fuerza Sísmica / Hacha Dorsal y Guantelete B.E.A.S.T.",
+          threat: "NIVEL ALFA",
+          image: "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=800&q=80",
+          alt: "Gorila espalda plateada de mirada imponente representando a Kong",
+          bio: "Último superviviente de una antigua especie de primates gigantes de la Isla Calavera. Posee inteligencia comparable a la humana, dominio de herramientas y empatía con Jia."
+        },
+        {
+          id: "ghidorah",
+          category: "titan",
+          name: "Monster Zero (King Ghidorah)",
+          role: "Invasor Extraterrestre",
+          height: "158.8 metros",
+          ability: "Rayos Gravitacionales / Generación de Huracanes",
+          threat: "EXTINCIÓN GLOBAL",
+          image: "https://images.unsplash.com/photo-1500673922987-e212871fec22?auto=format&fit=crop&w=800&q=80",
+          alt: "Destellos eléctricos dorados en la oscuridad evocando a King Ghidorah",
+          bio: "Superdepredador alado de tres cabezas que no pertenece al ecosistema terrestre. Sus alas generan tormentas estratosféricas de categoría 6 mientras terraforma el planeta."
+        },
+        {
+          id: "mothra",
+          category: "titan",
+          name: "Titanus Mosura (Mothra)",
+          role: "Reina de los Monstruos",
+          height: "15.8 m (Envergadura: 244.8 m)",
+          ability: "Bioluminiscencia de Rayos Beta / Seda Paralizante",
+          threat: "ALIADO SIMBIÓTICO",
+          image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80",
+          alt: "Resplandor luminoso entre nubes nocturnas evocando a Mothra",
+          bio: "Titán lepidóptero venerado por civilizaciones antiguas como una deidad benévola. Mantiene un vínculo simbiótico milenario con Godzilla."
+        },
+        {
+          id: "rodan",
+          category: "titan",
+          name: "Titanus Rodan",
+          role: "El Demonio de Fuego",
+          height: "46.9 m (Envergadura: 265.5 m)",
+          ability: "Ondas de Choque Supersónicas / Armadura Magmática",
+          threat: "NIVEL ALTO",
+          image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80",
+          alt: "Erupción incandescente y ceniza volcánica representando a Rodan",
+          bio: "Titán aviar geotérmico incubado dentro del volcán Isla de Mara. Su sistema de combustión interna le permite volar a velocidades supersónicas arrasando ciudades con su estela."
+        },
+        {
+          id: "shimo",
+          category: "titan",
+          name: "Titanus Shimo",
+          role: "Titán Primordial de Hielo",
+          height: "162.5 metros (Cuadrúpedo)",
+          ability: "Rayo Congelante / Inducción de Era Glacial",
+          threat: "NIVEL OMEGA",
+          image: "https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=800&q=80",
+          alt: "Glaciar cristalino azulado representando a Shimo",
+          bio: "Antiguo Titán reptiliano de la Tierra Hueca cuya energía criogénica es responsable de haber congelado a Ghidorah en la Antártida hace milenios."
+        },
+        {
+          id: "serizawa",
+          category: "humano",
+          name: "Dr. Ishiro Serizawa",
+          role: "Director Científico de Monarch",
+          height: "Outpost 54 // Castle Bravo",
+          ability: "Investigación Bioacústica y Filosofía de Coexistencia",
+          threat: "AUTORIZACIÓN NIVEL 5",
+          image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+          alt: "Retrato de científico veterano representando al Dr. Ishiro Serizawa",
+          bio: "Científico visionario que comprendió que Godzilla no era una amenaza, sino el guardián natural de la Tierra. Sacrificó su vida para revitalizar al Rey en su santuario submarino."
+        },
+        {
+          id: "ilene-andrews",
+          category: "humano",
+          name: "Dra. Ilene Andrews",
+          role: "Antropóloga Lingüista de Monarch",
+          height: "Proyecto Tierra Hueca",
+          ability: "Comunicación con Kong y Estudio de los Iwi",
+          threat: "AUTORIZACIÓN NIVEL 5",
+          image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+          alt: "Investigadora científica representando a la Dra. Ilene Andrews",
+          bio: "Experta principal en el comportamiento de Kong y madre adoptiva de Jia, la última descendiente de la tribu Iwi de la Isla Calavera."
+        },
+        {
+          id: "lee-shaw",
+          category: "humano",
+          name: "Coronel Lee Shaw",
+          role: "Fundador Operativo de Monarch",
+          height: "Expediciones 1954 - 2015",
+          ability: "Táctica Militar y Exploración de Axis Mundi",
+          threat: "ARCHIVO HISTÓRICO",
+          image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
+          alt: "Oficial táctico veterano representando al Coronel Lee Shaw",
+          bio: "Oficial del ejército estadounidense asignado para proteger a Keiko Miura y Bill Randa durante el nacimiento de Monarch en la década de 1950."
+        }
+      ],
+
+      trivia: [
+        {
+          question: "¿Cuál es el nombre oficial de la organización científica secreta encargada de estudiar a los Titanes?",
+          options: ["APEX Cybernetics", "MONARCH", "NERV", "S.H.I.E.L.D."],
+          correct: 1,
+          explanation: "Correcto. Monarch fue fundada en 1946 tras el avistamiento del USS Lawton para rastrear organismos terrestres masivos no identificados."
+        },
+        {
+          question: "¿Qué Titán ayudó a Godzilla transfiriéndole su energía vital en la batalla de Boston contra Ghidorah?",
+          options: ["Rodan", "Behemoth", "Mothra (Titanus Mosura)", "Scylla"],
+          correct: 2,
+          explanation: "Exacto. Mothra interceptó los rayos gravitacionales de Ghidorah y transfirió su esencia luminosa a Godzilla, activando su forma Termonuclear."
+        },
+        {
+          question: "¿De qué material está fabricada la hoja del hacha ancestral que Kong encuentra en la Tierra Hueca?",
+          options: ["Titanio espacial", "Una placa dorsal de un ancestro de Godzilla", "Obsidiana volcánica", "Hueso de Skullcrawler"],
+          correct: 1,
+          explanation: "Así es. La hoja es una placa dorsal de la especie de Godzilla capaz de absorber y descargar energía atómica."
+        },
+        {
+          question: "¿Cómo se llama el dispositivo bioacústico diseñado por la Dra. Emma Russell para comunicarse con los Titanes?",
+          options: ["ORCA", "SONAR-X", "OXÍGENO DESTRUCTOR", "B.E.A.S.T."],
+          correct: 0,
+          explanation: "Correcto. El ORCA replica las frecuencias alfa de los Titanes para calmarlos o atraerlos."
+        },
+        {
+          question: "¿Qué Titán antiguo controlado por Skar King tiene el poder de provocar una Era Glacial?",
+          options: ["Tiamat", "Shimo", "Methuselah", "Abaddon"],
+          correct: 1,
+          explanation: "Excelente. Titanus Shimo es un coloso reptiliano de hielo que congeló a Ghidorah en el pasado remoto."
+        }
+      ],
+
+      funFacts: [
+        "El rugido de Godzilla en el MonsterVerse fue creado mezclando sonidos reales de animales, instrumentos musicales frotados con guantes de cuero y micrófonos capaces de captar frecuencias ultrasónicas inaudibles para el oído humano.",
+        "En 'Godzilla: King of the Monsters', Monarch confirmó la existencia de 17 Titanes repartidos por todo el mundo, incluyendo a Titanus Behemoth en Brasil y Titanus Scylla en Arizona.",
+        "La altura de Kong creció de 31.6 metros en 'Kong: Skull Island' (1973) a más de 102 metros en 'Godzilla vs. Kong' (2021) porque aún era un adolescente en los años 70.",
+        "Las placas dorsales de Godzilla en 'Godzilla x Kong: The New Empire' cambian a color magenta brillante porque absorbió la radiación estelar de Tiamat en el Ártico."
+      ],
+
+      radarClips: [
+        {
+          id: "clip-1",
+          label: "ARCHIVO 01: PACÍFICO",
+          title: "Avistamiento Térmico // Fosa de las Marianas",
+          desc: "Registro visual de desplazamiento submarino y perturbación atmosférica detectado por el buque Argo.",
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        },
+        {
+          id: "clip-2",
+          label: "ARCHIVO 02: ISLA CALAVERA",
+          title: "Reconocimiento Aéreo // Perímetro de Tormenta",
+          desc: "Grabación de cámara táctica con audio ambiental capturada durante la incursión en el sector sur.",
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+        },
+        {
+          id: "clip-3",
+          label: "ARCHIVO 03: TIERRA HUECA",
+          title: "Anomalía Gravitacional // Portal Antártico",
+          desc: "Telemetría audiovisual de descenso hacia las cavernas subterráneas donde habita Kong.",
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+        }
+      ]
+    };
+
+    /* --------------------------------------------------------------------------
+       2. RESPALDO AUTOMÁTICO DE IMÁGENES (SVG TEMÁTICO DE MONARCH SI FALLA URL)
+       -------------------------------------------------------------------------- */
+    function handleImageFallback(imgElement, titleText = "ARCHIVO MONARCH") {
+      // Evita bucles infinitos si el fallback ya se aplicó
+      if (imgElement.dataset.fallbackApplied === "true") return;
+      imgElement.dataset.fallbackApplied = "true";
+
+      const safeTitle = titleText.replace(/[<>&'"]/g, "").substring(0, 28).toUpperCase();
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0a0c10"/>
+              <stop offset="100%" stop-color="#151922"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#bg)"/>
+          <circle cx="400" cy="230" r="110" fill="none" stroke="#00e5ff" stroke-width="2" stroke-opacity="0.35"/>
+          <circle cx="400" cy="230" r="70" fill="none" stroke="#ffab00" stroke-width="2" stroke-opacity="0.4"/>
+          <line x1="250" y1="230" x2="550" y2="230" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.3"/>
+          <line x1="400" y1="90" x2="400" y2="370" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.3"/>
+          <text x="400" y="235" fill="#00e5ff" font-family="monospace" font-size="16" font-weight="bold" text-anchor="middle">MONARCH // SENAL VISUAL</text>
+          <text x="400" y="395" fill="#e2e8f0" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${safeTitle}</text>
+        </svg>
+      `;
+      imgElement.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+    }
+
+    /* --------------------------------------------------------------------------
+       3. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - SIN DEPENDENCIAS EXTERNAS)
+       -------------------------------------------------------------------------- */
+    let audioCtx = null;
+    let isSoundEnabled = true;
+    let synthVolume = 0.7;
+    let waveEnergy = 0;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleGlobalAudio() {
+      isSoundEnabled = !isSoundEnabled;
+      const icon = document.getElementById("globalAudioIcon");
+      const label = document.getElementById("globalAudioLabel");
+      const btn = document.getElementById("globalAudioBtn");
+
+      if (isSoundEnabled) {
+        initAudioContext();
+        icon.className = "fa-solid fa-volume-high";
+        label.textContent = "SONIDO: ON";
+        btn.classList.remove("border-red-500/50", "text-red-400", "bg-red-500/15");
+        btn.classList.add("border-cyan-400/40", "text-cyan-300", "bg-cyan-500/15");
+        playUiClick();
+      } else {
+        icon.className = "fa-solid fa-volume-xmark";
+        label.textContent = "SONIDO: OFF";
+        btn.classList.remove("border-cyan-400/40", "text-cyan-300", "bg-cyan-500/15");
+        btn.classList.add("border-red-500/50", "text-red-400", "bg-red-500/15");
+      }
+    }
+
+    function updateSynthVolume(val) {
+      synthVolume = parseFloat(val);
+    }
+
+    // Clic táctico de consola militar
+    function playUiClick() {
+      if (!isSoundEnabled) return;
+      try {
+        initAudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.06);
+
+        gain.gain.setValueAtTime(0.15 * synthVolume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.065);
+        waveEnergy = 0.4;
+      } catch (e) { /* Silencio seguro si el navegador bloquea autoplay */ }
+    }
+
+    // Pulso de Sonar / Radar
+    function playRadarPing() {
+      if (!isSoundEnabled) return;
+      initAudioContext();
+      updateRadarStatus("EMITIENDO PULSO DE SONAR (1.4 kHz)");
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1420, now);
+      osc.frequency.exponentialRampToValueAtTime(1380, now + 0.8);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.35 * synthVolume, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.15);
+      waveEnergy = 0.9;
+    }
+
+    // Carga de Aliento Atómico de Godzilla
+    function playGodzillaCharge() {
+      if (!isSoundEnabled) return;
+      initAudioContext();
+      updateRadarStatus("CARGA BIO-ATÓMICA DETECTADA // ALFA-01");
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc2.type = "sine";
+
+      osc.frequency.setValueAtTime(65, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 1.4);
+
+      osc2.frequency.setValueAtTime(130, now);
+      osc2.frequency.exponentialRampToValueAtTime(1040, now + 1.4);
+
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.32 * synthVolume, now + 1.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+
+      osc.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 1.7);
+      osc2.stop(now + 1.7);
+      waveEnergy = 1.0;
+    }
+
+    // Rugido Sísmico Grave + Vibración de pantalla
+    function playSeismicRoar() {
+      if (!isSoundEnabled) return;
+      initAudioContext();
+      updateRadarStatus("¡ALERTA! ACTIVIDAD SÍSMICA DE TITÁN");
+
+      document.body.classList.remove("seismic-shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("seismic-shake");
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const masterGain = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 1.5);
+
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(18, now);
+      lfoGain.gain.setValueAtTime(25, now);
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      masterGain.gain.setValueAtTime(0.02, now);
+      masterGain.gain.linearRampToValueAtTime(0.45 * synthVolume, now + 0.2);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+
+      osc.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 1.65);
+      lfo.stop(now + 1.65);
+      waveEnergy = 1.0;
+    }
+
+    // Frecuencia Bioacústica ORCA
+    function playOrcaSignal() {
+      if (!isSoundEnabled) return;
+      initAudioContext();
+      updateRadarStatus("TRANSMITIENDO SEÑAL BIOACÚSTICA ORCA-X");
+      const now = audioCtx.currentTime;
+      const freqs = [320, 480, 390, 640];
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const start = now + idx * 0.18;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, start);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.25, start + 0.16);
+
+        gain.gain.setValueAtTime(0.22 * synthVolume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.19);
+      });
+      waveEnergy = 0.85;
+    }
+
+    function updateRadarStatus(text) {
+      const badge = document.getElementById("radarStatusBadge");
+      if (badge) {
+        badge.textContent = text;
+        badge.classList.remove("text-cyan-400", "bg-cyan-500/15");
+        badge.classList.add("text-amber-300", "bg-amber-500/20", "border-amber-400/50");
+      }
+    }
+
+    // Dispara Alerta visual + Rugido Sísmico
+    function triggerTitanAlert(titanName) {
+      playSeismicRoar();
+      const toast = document.getElementById("titanAlertToast");
+      document.getElementById("toastTitanName").textContent = titanName;
+      toast.classList.remove("hidden");
+      clearTimeout(window.alertToastTimer);
+      window.alertToastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4200);
+    }
+
+    /* --------------------------------------------------------------------------
+       4. ANIMACIÓN DE ONDA SONORA EN CANVAS (CABINA DE RADAR)
+       -------------------------------------------------------------------------- */
+    function initWaveCanvas() {
+      const canvas = document.getElementById("audioWaveCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      let phase = 0;
+      function drawWave() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const midY = canvas.height / 2;
+
+        ctx.beginPath();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = waveEnergy > 0.5 ? "#ffab00" : "#00e5ff";
+
+        for (let x = 0; x < canvas.width; x++) {
+          const baseAmp = 3 + waveEnergy * (canvas.height * 0.36);
+          const y = midY + Math.sin(x * 0.04 + phase) * baseAmp * Math.sin((x / canvas.width) * Math.PI);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        phase += 0.14;
+        waveEnergy = Math.max(0, waveEnergy - 0.015);
+        requestAnimationFrame(drawWave);
+      }
+      drawWave();
+    }
+
+    /* --------------------------------------------------------------------------
+       5. RENDERIZADO DE SECCIONES DESDE MONSTERVERSE_DATA
+       -------------------------------------------------------------------------- */
+    function loadStaticBanners() {
+      const mapping = [
+        ["heroBgImage", MONSTERVERSE_DATA.banners.heroBg],
+        ["heroMonitorImage", MONSTERVERSE_DATA.banners.heroMonitor],
+        ["moviesBannerImg", MONSTERVERSE_DATA.banners.moviesBanner],
+        ["titansBannerImg", MONSTERVERSE_DATA.banners.titansBanner],
+        ["fandomBannerImg", MONSTERVERSE_DATA.banners.fandomBanner],
+        ["radarBannerImg", MONSTERVERSE_DATA.banners.radarBanner]
+      ];
+      mapping.forEach(([id, data]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = data.url;
+          el.alt = data.alt;
+          el.onerror = () => handleImageFallback(el, data.alt);
+        }
+      });
+    }
+
+    // Renderizar Cuadrícula de Películas
+    function renderMovies() {
+      const grid = document.getElementById("moviesGrid");
+      grid.innerHTML = MONSTERVERSE_DATA.movies.map(movie => `
+        <article class="monarch-card flex flex-col justify-between group">
+          <div>
+            <div class="relative h-52 overflow-hidden bg-slate-900">
+              <img src="${movie.image}" alt="${movie.alt}" onerror="handleImageFallback(this, '${movie.title}')" class="media-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent"></div>
+              <span class="absolute top-3 left-3 font-mono-tech text-xs font-bold px-2.5 py-1 rounded bg-black/80 text-cyan-400 border border-cyan-500/40">
+                ${movie.year}
+              </span>
+              <span class="absolute top-3 right-3 font-mono-tech text-[11px] px-2.5 py-1 rounded bg-amber-500/90 text-black font-bold flex items-center gap-1">
+                <i class="fa-solid fa-volume-high"></i> CLIP + AUDIO
+              </span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-2xl font-bold text-white uppercase group-hover:text-cyan-400 transition-colors">${movie.title}</h3>
+              <p class="font-mono-tech text-xs text-amber-400 mt-1 mb-3">TITANES: ${movie.titans}</p>
+              <p class="text-sm text-slate-300 leading-relaxed line-clamp-3">${movie.synopsis}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-2">
+            <button onclick="openMovieModal('${movie.id}')" class="w-full py-2.5 px-4 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-black border border-cyan-500/40 font-mono-tech text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-play"></i> Ver Ficha y Video con Audio
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Renderizar Cuadrícula de Titanes y Personajes
+    function renderEntities(filter = "todos") {
+      const grid = document.getElementById("entitiesGrid");
+      const filtered = filter === "todos"
+        ? MONSTERVERSE_DATA.entities
+        : MONSTERVERSE_DATA.entities.filter(e => e.category === filter);
+
+      grid.innerHTML = filtered.map(item => {
+        const isTitan = item.category === "titan";
+        const badgeColor = isTitan ? "text-amber-400 border-amber-500/40 bg-amber-500/15" : "text-cyan-400 border-cyan-500/40 bg-cyan-500/15";
+        return `
+          <article onclick="openEntityModal('${item.id}')" class="monarch-card ${isTitan ? 'monarch-card-amber' : ''} cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="relative h-56 overflow-hidden bg-slate-900">
+                <img src="${item.image}" alt="${item.alt}" onerror="handleImageFallback(this, '${item.name}')" class="media-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded border backdrop-blur-md ${badgeColor}">
+                  ${isTitan ? "TITÁN CLASIFICADO" : "PERSONAL MONARCH"}
+                </span>
+              </div>
+              <div class="p-6">
+                <span class="font-mono-tech text-xs text-slate-400 block">${item.role}</span>
+                <h3 class="text-2xl font-bold text-white uppercase mt-0.5 group-hover:text-cyan-400 transition-colors">${item.name}</h3>
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 font-mono-tech text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">${isTitan ? "ALTURA:" : "DIVISIÓN:"}</span>
+                    <span class="text-white font-semibold">${item.height}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">ESTADO:</span>
+                    <span class="${isTitan ? 'text-amber-400' : 'text-cyan-400'} font-semibold">${item.threat}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 pb-5">
+              <span class="text-xs font-mono-tech text-slate-400 group-hover:text-white flex items-center justify-between">
+                <span>INSPECCIONAR EXPEDIENTE</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function filterEntities(category) {
+      playUiClick();
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.className = "filter-btn active px-4 py-2 rounded-lg font-mono-tech text-xs font-bold uppercase bg-cyan-500 text-black transition-all cursor-pointer";
+        } else {
+          btn.className = "filter-btn px-4 py-2 rounded-lg font-mono-tech text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all cursor-pointer";
+        }
+      });
+      renderEntities(category);
+    }
+
+    /* --------------------------------------------------------------------------
+       6. MODALES INTERACTIVOS (CON VIDEO Y AUDIO PARA PELÍCULAS)
+       -------------------------------------------------------------------------- */
+    function openMovieModal(movieId) {
+      playUiClick();
+      const movie = MONSTERVERSE_DATA.movies.find(m => m.id === movieId);
+      if (!movie) return;
+
+      const modalImg = document.getElementById("modalImage");
+      modalImg.src = movie.image;
+      modalImg.alt = movie.alt;
+      modalImg.onerror = () => handleImageFallback(modalImg, movie.title);
+
+      document.getElementById("modalTag").textContent = `EXPEDIENTE CINEMATOGRÁFICO // ${movie.year}`;
+      document.getElementById("modalTitle").textContent = movie.title;
+      document.getElementById("modalDescription").textContent = `${movie.synopsis} ${movie.fullDetails}`;
+
+      document.getElementById("modalStatsGrid").innerHTML = `
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">AÑO DE REGISTRO</span>
+          <span class="font-bold text-white text-sm">${movie.year}</span>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">DIRECTOR DE ARCHIVO</span>
+          <span class="font-bold text-cyan-400 text-sm">${movie.director}</span>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800 col-span-2 sm:col-span-1">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">TITANES DETECTADOS</span>
+          <span class="font-bold text-amber-400 text-sm">${movie.titans}</span>
+        </div>
+      `;
+
+      // Cargar video con audio habilitado (sin muted)
+      const videoSection = document.getElementById("modalVideoSection");
+      const videoPlayer = document.getElementById("modalVideoPlayer");
+      const videoSource = document.getElementById("modalVideoSource");
+
+      videoSection.classList.remove("hidden");
+      videoSource.src = movie.videoUrl;
+      videoPlayer.muted = false;
+      videoPlayer.load();
+
+      showModal();
+    }
+
+    function openEntityModal(entityId) {
+      playUiClick();
+      const item = MONSTERVERSE_DATA.entities.find(e => e.id === entityId);
+      if (!item) return;
+
+      const modalImg = document.getElementById("modalImage");
+      modalImg.src = item.image;
+      modalImg.alt = item.alt;
+      modalImg.onerror = () => handleImageFallback(modalImg, item.name);
+
+      document.getElementById("modalTag").textContent = item.category === "titan" ? "PERFIL BIOLÓGICO DE TITÁN" : "PERSONAL AUTORIZADO MONARCH";
+      document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalDescription").textContent = item.bio;
+
+      document.getElementById("modalStatsGrid").innerHTML = `
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">CLASIFICACIÓN</span>
+          <span class="font-bold text-white text-sm">${item.role}</span>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">${item.category === "titan" ? "DIMENSIONES" : "ASIGNACIÓN"}</span>
+          <span class="font-bold text-cyan-400 text-sm">${item.height}</span>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-slate-800 col-span-2 sm:col-span-1">
+          <span class="font-mono-tech text-[10px] text-slate-400 block">CAPACIDAD PRINCIPAL</span>
+          <span class="font-bold text-amber-400 text-sm">${item.ability}</span>
+        </div>
+      `;
+
+      // Ocultar reproductor de película en fichas de personajes
+      const videoSection = document.getElementById("modalVideoSection");
+      const videoPlayer = document.getElementById("modalVideoPlayer");
+      videoPlayer.pause();
+      videoSection.classList.add("hidden");
+
+      showModal();
+    }
+
+    function showModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      playUiClick();
+      const modal = document.getElementById("detailModal");
+      const videoPlayer = document.getElementById("modalVideoPlayer");
+      if (videoPlayer) videoPlayer.pause();
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // Cerrar modal al hacer clic fuera del contenido
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeModal();
+    });
+
+    /* --------------------------------------------------------------------------
+       7. ZONA DEL FANDOM: TRIVIA, GENERADOR DE TITÁN Y DATOS CURIOSOS
+       -------------------------------------------------------------------------- */
+    let currentTriviaIdx = 0;
+    let triviaScore = 0;
+    let triviaAnswered = false;
+
+    function renderTrivia() {
+      const qData = MONSTERVERSE_DATA.trivia[currentTriviaIdx];
+      triviaAnswered = false;
+
+      document.getElementById("triviaProgress").textContent = `Pregunta ${currentTriviaIdx + 1} / ${MONSTERVERSE_DATA.trivia.length}`;
+      document.getElementById("triviaQuestion").textContent = qData.question;
+      document.getElementById("triviaFeedback").classList.add("hidden");
+      document.getElementById("nextTriviaBtn").classList.add("hidden");
+
+      const optionsBox = document.getElementById("triviaOptions");
+      optionsBox.innerHTML = qData.options.map((opt, index) => `
+        <button onclick="selectTriviaOption(${index})" class="trivia-opt-btn w-full text-left p-3.5 rounded-xl bg-[#0a0c10] hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-medium transition-all flex items-center gap-3 cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 font-mono-tech text-xs flex items-center justify-center font-bold border border-slate-700">
+            ${String.fromCharCode(65 + index)}
+          </span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectTriviaOption(selectedIndex) {
+      if (triviaAnswered) return;
+      triviaAnswered = true;
+      playUiClick();
+
+      const qData = MONSTERVERSE_DATA.trivia[currentTriviaIdx];
+      const buttons = document.querySelectorAll(".trivia-opt-btn");
+      const feedback = document.getElementById("triviaFeedback");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qData.correct) {
+          btn.classList.remove("bg-[#0a0c10]", "border-slate-700");
+          btn.classList.add("bg-emerald-500/20", "border-emerald-500", "text-emerald-200");
+        } else if (idx === selectedIndex) {
+          btn.classList.remove("bg-[#0a0c10]", "border-slate-700");
+          btn.classList.add("bg-red-500/20", "border-red-500", "text-red-200");
+        }
+      });
+
+      if (selectedIndex === qData.correct) {
+        triviaScore += 100;
+        document.getElementById("triviaScore").textContent = triviaScore;
+        feedback.className = "mt-5 p-4 rounded-xl text-sm bg-emerald-500/15 border border-emerald-500/40 text-emerald-200";
+        feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-2 text-emerald-400"></i> ${qData.explanation}`;
+      } else {
+        feedback.className = "mt-5 p-4 rounded-xl text-sm bg-red-500/15 border border-red-500/40 text-red-200";
+        feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2 text-red-400"></i> ${qData.explanation}`;
+      }
+
+      const nextBtn = document.getElementById("nextTriviaBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.innerHTML = currentTriviaIdx < MONSTERVERSE_DATA.trivia.length - 1
+        ? `Siguiente Pregunta <i class="fa-solid fa-arrow-right ml-1"></i>`
+        : `Reiniciar Evaluación <i class="fa-solid fa-rotate-right ml-1"></i>`;
+    }
+
+    function nextTriviaQuestion() {
+      playUiClick();
+      if (currentTriviaIdx < MONSTERVERSE_DATA.trivia.length - 1) {
+        currentTriviaIdx++;
+      } else {
+        currentTriviaIdx = 0;
+        triviaScore = 0;
+        document.getElementById("triviaScore").textContent = "0";
+      }
+      renderTrivia();
+    }
+
+    // Generador de Titán Asignado
+    function assignTitanProfile() {
+      playGodzillaCharge();
+      const rawName = document.getElementById("recruitNameInput").value.trim();
+      const agentName = rawName || "AGENTE-77";
+      const habitat = document.getElementById("recruitHabitatSelect").value;
+
+      const mapHabitatToTitan = {
+        oceano: {
+          titan: MONSTERVERSE_DATA.entities[0], // Godzilla
+          threat: "NIVEL DE AMENAZA: ALFA-OMEGA",
+          reason: `El perfil bioacústico de ${agentName} muestra alta afinidad con frecuencias abisales y pulsos de radiación terrestre.`
+        },
+        selva: {
+          titan: MONSTERVERSE_DATA.entities[1], // Kong
+          threat: "NIVEL DE AMENAZA: ALFA PROTECTOR",
+          reason: `La resiliencia y liderazgo estratégico de ${agentName} coinciden con la firma genética del guardián de la Isla Calavera.`
+        },
+        cielo: {
+          titan: MONSTERVERSE_DATA.entities[3], // Mothra
+          threat: "NIVEL DE AMENAZA: SIMBIÓTICO",
+          reason: `${agentName} presenta resonancia luminosa de alta frecuencia compatible con Titanus Mosura.`
+        },
+        volcan: {
+          titan: MONSTERVERSE_DATA.entities[4], // Rodan
+          threat: "NIVEL DE AMENAZA: TÉRMICO EXTREMO",
+          reason: `Los registros geotérmicos vinculan a ${agentName} con la furia supersónica de Titanus Rodan.`
+        }
+      };
+
+      const result = mapHabitatToTitan[habitat];
+      const imgEl = document.getElementById("assignedTitanImg");
+      imgEl.src = result.titan.image;
+      imgEl.onerror = () => handleImageFallback(imgEl, result.titan.name);
+
+      document.getElementById("assignedAgentTag").textContent = `AGENTE: ${agentName.toUpperCase()} // VINCULADO`;
+      document.getElementById("assignedTitanName").textContent = result.titan.name;
+      document.getElementById("assignedThreatLevel").textContent = result.threat;
+      document.getElementById("assignedTitanDesc").textContent = result.reason;
+      document.getElementById("assignedTitanResult").classList.remove("hidden");
+    }
+
+    // Rotador de Datos Curiosos
+    let funFactIdx = 0;
+    function rotateFunFact() {
+      playUiClick();
+      funFactIdx = (funFactIdx + 1) % MONSTERVERSE_DATA.funFacts.length;
+      document.getElementById("funFactText").textContent = MONSTERVERSE_DATA.funFacts[funFactIdx];
+    }
+
+    /* --------------------------------------------------------------------------
+       8. CABINA DE RADAR: SELECTOR DE CLIPS DE VIDEO CON AUDIO
+       -------------------------------------------------------------------------- */
+    function initRadarClips() {
+      const listContainer = document.getElementById("radarClipsList");
+      listContainer.innerHTML = MONSTERVERSE_DATA.radarClips.map((clip, idx) => `
+        <button onclick="selectRadarClip(${idx})" id="radarClipBtn-${idx}" class="radar-clip-btn p-2.5 rounded-lg border text-left font-mono-tech text-[11px] transition-all cursor-pointer ${idx === 0 ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold' : 'bg-[#0a0c10] border-slate-800 text-slate-400 hover:text-white'}">
+          <i class="fa-solid fa-video mr-1"></i> ${clip.label}
+        </button>
+      `).join("");
+
+      selectRadarClip(0, false);
+    }
+
+    function selectRadarClip(index, withSound = true) {
+      if (withSound) playUiClick();
+      const clip = MONSTERVERSE_DATA.radarClips[index];
+      const player = document.getElementById("radarVideoPlayer");
+      const source = document.getElementById("radarVideoSource");
+
+      source.src = clip.url;
+      player.muted = false; // Garantiza audio activo
+      player.load();
+
+      document.getElementById("radarClipTitle").textContent = clip.title;
+      document.getElementById("radarClipDesc").textContent = clip.desc;
+
+      document.querySelectorAll(".radar-clip-btn").forEach((btn, i) => {
+        if (i === index) {
+          btn.className = "radar-clip-btn p-2.5 rounded-lg border text-left font-mono-tech text-[11px] transition-all cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold";
+        } else {
+          btn.className = "radar-clip-btn p-2.5 rounded-lg border text-left font-mono-tech text-[11px] transition-all cursor-pointer bg-[#0a0c10] border-slate-800 text-slate-400 hover:text-white";
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       9. MENÚ MÓVIL E INICIALIZACIÓN GENERAL
+       -------------------------------------------------------------------------- */
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobileMenu");
+      menu.classList.toggle("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStaticBanners();
+      renderMovies();
+      renderEntities("todos");
+      renderTrivia();
+      document.getElementById("funFactText").textContent = MONSTERVERSE_DATA.funFacts[0];
+      initRadarClips();
+      initWaveCanvas();
+    });
+  </script>
+</body>
+</html>
